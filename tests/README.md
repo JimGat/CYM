@@ -264,3 +264,10 @@ state changes. No aggregate nine-board or physical acceptance can be claimed.
 See docs/operators/cym-messenger.md.
 
 Saved-GATT static-copy regression: `run_gatt_render_parity_host.py` (`gatt_render_parity`, SDK-native, cc). Production formatting parity with original copy-based renderer, 5,505 sanitized cases and original input restoration. No physical BLE evidence.
+
+## Private C5 Retro development checkpoint
+
+`test_retro_core.py`, `test_retro_session.py`, `test_retro_library.py` are registered portable unittest gates (cc with ASan/UBSan). Fixture generator/tests are MIT, JimGat; Peanut-GB and MiniGB APU preserve their own MIT notices under the component. These execute the real CPU/APU, not target HAL. `tests/retro/demo.c` exports genuine synthetic-cartridge video/PCM through the same core; see private operator guide. Target integration remains incomplete.
+
+## Retro production target integration
+`test_retro_mode.py`, `test_retro_target.py`, `run_retro_boot_host.py` are portable. `run_retro_target_host.py` requires the installed LVGL source and is sdk-native. All use explicit CYM_TEST_OUT; RTOS/SDK/codec are mocked while the real core/session/FAT adapter and real LVGL execute. No hardware/RF. CPU42/input/PCM, copied-mailbox rendering, pause/drain/late-join, bounded PSRAM and async library/validation/cancel are exercised. Existing mode and copied codec backend tests remain unchanged.

@@ -112,6 +112,7 @@ LV_IMG_DECLARE(deedee_img);
 #include "doom_ui.h"
 #include "doom_contracts.h"
 #include "game_mode.h"
+#include "retro_target.h"
 #include "storage_gate.h"
 static bool doom_prototype_idle(void);
 static bool doom_prototype_sd_ready(void);
@@ -120,6 +121,10 @@ static void doom_prototype_home(void);
 static void game_selector_rotation(bool entering);
 static void game_selector_back(void);
 static const char *game_record_reboot(void);
+static const char *retro_record_reboot(const char *);
+static void retro_selector_back(void);
+static void game_screen_stop(void);
+static game_selection s_retro_boot_selection;
 static bool s_game_reboot_frozen;
 static bool s_game_selector_rotated;
 static uint8_t s_game_prior_orientation;
@@ -7787,7 +7792,11 @@ static game_read game_nvs_read(void *ctx,game_intent *v)
     return rc==ESP_OK && n==sizeof(*v)?GAME_FOUND:GAME_READ_FAULT;
 }
 static bool game_nvs_set(void *ctx,const game_intent *v){return nvs_set_blob((nvs_handle_t)(uintptr_t)ctx,"intent",v,sizeof(*v))==ESP_OK;}
-static bool game_nvs_erase(void *ctx){esp_err_t rc=nvs_erase_key((nvs_handle_t)(uintptr_t)ctx,"intent");return rc==ESP_OK || rc==ESP_ERR_NVS_NOT_FOUND;}
+static bool game_nvs_erase(void *ctx){
+ nvs_handle_t h=(nvs_handle_t)(uintptr_t)ctx;
+ esp_err_t rc=nvs_erase_key(h,"intent"),selection=nvs_erase_key(h,"selection");
+ return (rc==ESP_OK||rc==ESP_ERR_NVS_NOT_FOUND)&&(selection==ESP_OK||selection==ESP_ERR_NVS_NOT_FOUND);
+}
 static bool game_nvs_commit(void *ctx){return nvs_commit((nvs_handle_t)(uintptr_t)ctx)==ESP_OK;}
 static game_mode_io game_nvs_io(nvs_handle_t h){return (game_mode_io){(void *)(uintptr_t)h,game_nvs_read,game_nvs_set,game_nvs_erase,game_nvs_commit};}
 static game_mode game_early_consume(esp_err_t nvs_status)
@@ -7797,7 +7806,10 @@ static game_mode game_early_consume(esp_err_t nvs_status)
     if(nvs_status!=ESP_OK){ESP_LOGW("CYM_DOOM","MODE_NVS_UNAVAILABLE normal fallback; no erase");return GAME_NORMAL;}
     nvs_handle_t h;esp_err_t rc=nvs_open("cym_game",NVS_READWRITE,&h);
     if(rc!=ESP_OK){ESP_LOGW("CYM_DOOM","MODE_OPEN_FAILED normal fallback");return GAME_NORMAL;}
+    size_t selection_bytes=sizeof(s_retro_boot_selection);
+    bool selection_ok=nvs_get_blob(h,"selection",&s_retro_boot_selection,&selection_bytes)==ESP_OK && selection_bytes==sizeof(s_retro_boot_selection) && game_selection_valid(&s_retro_boot_selection);
     game_mode_io io=game_nvs_io(h);game_mode mode=game_mode_consume(&io,true,esp_reset_reason()==ESP_RST_SW,held);nvs_close(h);
+    if(mode==GAME_RETRO&&!selection_ok)mode=GAME_NORMAL;
     ESP_LOGI("CYM_DOOM","MODE_CONSUMED selected=%d software_reset=%d BOOT_held=%d",mode,esp_reset_reason()==ESP_RST_SW,held);
     return mode;
 }
@@ -7831,7 +7843,7 @@ static bool game_native_poll(void *ctx)
     return doom_ui_native_accepting();
 }
 #include "isolated_native_panel.h"
-static void game_isolated_main(void)
+static void game_isolated_main(game_mode mode)
 {
     s_ui_diag_normal = false; /* normal-UI counters never include isolated boot */
     ESP_LOGI("CYM_DOOM","ISOLATED_BOOT normal_services=0 rotation=270 intent_consumed=1");
@@ -7871,6 +7883,13 @@ static void game_isolated_main(void)
     ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel_handle,true));
     /* Transport helper only mounts. No cache/dirs/provision/whitelist/workers. */
     esp_err_t sd=wifi_wardrive_init_sd_ex(BOARD_SD_SPI_FREQ_HZ/1000,false);sd_mounted_lazy=sd==ESP_OK;
+    if(mode==GAME_RETRO){
+        retro_target_boot(s_retro_boot_selection.name,sd_mounted_lazy,doom_prototype_home);
+        for(;;){
+            if(xSemaphoreTake(lvgl_mutex,pdMS_TO_TICKS(20))==pdTRUE){lv_timer_handler();xSemaphoreGive(lvgl_mutex);}
+            cym_display_diag_report();cym_debug_memory_report();esp_task_wdt_reset();vTaskDelay(pdMS_TO_TICKS(10));
+        }
+    }
     doom_ui_boot_start(doom_prototype_home,sd_mounted_lazy);
     doom_ui_native_configure(s_panel_stage,CYM_PANEL_STAGE_BYTES/sizeof(uint16_t),game_native_send,game_native_poll);
     bool native_taken=false;
@@ -7921,7 +7940,8 @@ void app_main(void)
     esp_err_t nvs_ret = nvs_flash_init();
     (void)cym_debug_load();
 #if defined(CONFIG_BOARD_WS_C5_28) || defined(CONFIG_BOARD_WS_C5_35)
-    if(game_early_consume(nvs_ret)==GAME_DOOM){(void)cym_debug_console_start();game_isolated_main();return;}
+    game_mode boot_game=game_early_consume(nvs_ret);
+    if(boot_game==GAME_DOOM||boot_game==GAME_RETRO){(void)cym_debug_console_start();game_isolated_main(boot_game);return;}
     /* Mode-intent failures never authorize erasing saved CYM config. */
     if(nvs_ret!=ESP_OK){ESP_LOGE(TAG,"NVS unavailable; degraded normal CYM, config preserved. No erase.");}
 #else
@@ -8694,10 +8714,10 @@ log_heap_stats("display-drawbuffers-before");
 #if defined(CONFIG_BOARD_WS_C5_28) || defined(CONFIG_BOARD_WS_C5_35)
             /* A hidden game owns its overlay until worker cleanup acknowledges
              * completion. Do not let ordinary Home restart radios underneath it. */
-            if (doom_ui_active() && (nav_to_menu_flag || nav_deferred_show_fn)) {
+            if ((doom_ui_active() || retro_target_active()) && (nav_to_menu_flag || nav_deferred_show_fn)) {
                 nav_to_menu_flag = false;
                 nav_deferred_show_fn = NULL;
-                doom_ui_request_exit();
+                if(retro_target_active())retro_target_screen_stop();else doom_ui_request_exit();
             }
 #endif
             sniffer_session_reap(); // retry a Home teardown that was still quiescing
@@ -10725,7 +10745,7 @@ void lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_
     esp_lcd_panel_handle_t panel = (esp_lcd_panel_handle_t)drv->user_data;
     bool exclusive = false;
 #if defined(CONFIG_BOARD_WS_C5_28) || defined(CONFIG_BOARD_WS_C5_35)
-    exclusive = doom_ui_exclusive();
+    exclusive = doom_ui_exclusive() || retro_target_exclusive();
     uint32_t before = (uint32_t)esp_timer_get_time();
 #endif
     esp_err_t draw_err = cym_panel_transfer(panel, area->x1, area->y1,
@@ -10766,7 +10786,7 @@ void lvgl_touch_read_cb(lv_indev_drv_t *indev_drv, lv_indev_data_t *data)
     }
 
 #if CONFIG_BOARD_WS_C5_28 || CONFIG_BOARD_WS_C5_35
-    if(doom_ui_exclusive()){
+    if(doom_ui_exclusive() || retro_target_exclusive()){
         (void)cym_fsd_touch_inject(data,true,false);
         uint16_t px[2]={0},py[2]={0};uint8_t n=0;
 #if CONFIG_BOARD_WS_C5_35
@@ -10779,7 +10799,7 @@ void lvgl_touch_read_cb(lv_indev_drv_t *indev_drv, lv_indev_data_t *data)
         for(unsigned i=0;i<n&&i<2;i++){
             if(doom_rotate_point(LCD_H_RES,LCD_V_RES,3,px[i],py[i],&lx[valid],&ly[valid]))valid++;
         }
-        if(doom_ui_touch_snapshot(lx,ly,valid)){
+        if(retro_target_touch_snapshot(lx,ly,valid) || doom_ui_touch_snapshot(lx,ly,valid)){
             data->state=LV_INDEV_STATE_RELEASED;touch_pressed_flag=false;return;
         }
         /* Error/recovery screens retain ordinary one-point LVGL ownership. */
@@ -30726,10 +30746,12 @@ static void show_settings_screen_measured(void)
 {
     create_function_page_base("Settings");
 #if defined(CONFIG_BOARD_WS_C5_28) || defined(CONFIG_BOARD_WS_C5_35)
-    g_screen_stop_fn = doom_ui_screen_stop;
+    g_screen_stop_fn = game_screen_stop;
     doom_ui_configure(doom_prototype_idle, doom_prototype_home,
                       doom_prototype_sd_ready, doom_prototype_hardware);
     doom_ui_configure_selector(game_selector_rotation,game_selector_back,game_record_reboot);
+    doom_ui_configure_retro(retro_target_browser);
+    retro_target_configure(retro_record_reboot,retro_selector_back);
 #endif
     apply_menu_bg();
 
@@ -74852,6 +74874,7 @@ static bool doom_prototype_sd_ready(void)
 static const char *game_storage_blocker(void)
 {
 #define BLOCK(owner) do { if (owner) return #owner; } while (0)
+    BLOCK(cym_messenger_game_blocked());
     BLOCK(s_fileserv_httpd); BLOCK(s_fileserv_active);
     BLOCK(sd_provision_active); BLOCK(sd_prov_pending_start);
     BLOCK(sd_lazy_mount_task);
@@ -74909,6 +74932,28 @@ static const char *game_record_reboot(void)
     ESP_LOGI("CYM_DOOM","MODE_INTENT_COMMITTED mode=1 version=1 same_image=1 rebooting");
     /* Hold storage admission+transport until reset. No forced live cleanup. */
     esp_restart();return "restart returned unexpectedly";
+}
+static void retro_selector_back(void){game_selector_rotation(false);game_selector_back();}
+static void game_screen_stop(void){retro_target_screen_stop();doom_ui_screen_stop();}
+static const char *retro_record_reboot(const char *name)
+{
+    game_selection selected;
+    if(!game_selection_make(&selected,name))return "Invalid ROM basename";
+    s_game_reboot_frozen=true;
+    const char *owner=game_storage_blocker();
+    if(owner){s_game_reboot_frozen=false;return owner;}
+    if(!storage_gate_freeze()){storage_gate_thaw();s_game_reboot_frozen=false;return "SD open file / filesystem operation";}
+    if(!sd_spi_mutex||xSemaphoreTake(sd_spi_mutex,0)!=pdTRUE){storage_gate_thaw();s_game_reboot_frozen=false;return "SD transport operation";}
+    owner=game_storage_blocker();
+    nvs_handle_t h;
+    if(owner||nvs_open("cym_game",NVS_READWRITE,&h)!=ESP_OK){xSemaphoreGive(sd_spi_mutex);storage_gate_thaw();s_game_reboot_frozen=false;return owner?owner:"NVS intent open";}
+    game_mode_io io=game_nvs_io(h);
+    bool ok=nvs_set_blob(h,"selection",&selected,sizeof(selected))==ESP_OK;
+    if(ok)ok=game_mode_record(&io,GAME_RETRO);
+    if(!ok){(void)game_nvs_erase((void *)(uintptr_t)h);(void)nvs_commit(h);}
+    nvs_close(h);
+    if(!ok){xSemaphoreGive(sd_spi_mutex);storage_gate_thaw();s_game_reboot_frozen=false;return "NVS selection / intent set / commit";}
+    esp_restart();return "Restart returned unexpectedly";
 }
 static void doom_prototype_home(void)
 {

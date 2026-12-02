@@ -863,6 +863,84 @@
       "requires": [
         "cc"
       ]
+    },
+    {
+      "id": "retro_core",
+      "path": "tests/test_retro_core.py",
+      "kind": "unittest",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Actual Peanut-GB CPU and MiniGB APU / portable lifecycle / POSIX library; sanitizer synthetic legal cartridge; NOT target HAL or physical evidence",
+      "suite": "portable"
+    },
+    {
+      "id": "retro_session",
+      "path": "tests/test_retro_session.py",
+      "kind": "unittest",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Actual Peanut-GB CPU and MiniGB APU / portable lifecycle / POSIX library; sanitizer synthetic legal cartridge; NOT target HAL or physical evidence",
+      "suite": "portable"
+    },
+    {
+      "id": "retro_library",
+      "path": "tests/test_retro_library.py",
+      "kind": "unittest",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Actual Peanut-GB CPU and MiniGB APU / portable lifecycle / POSIX library; sanitizer synthetic legal cartridge; NOT target HAL or physical evidence",
+      "suite": "portable"
+    },
+    {
+      "id": "retro_mode",
+      "path": "tests/test_retro_mode.py",
+      "kind": "unittest",
+      "suite": "portable",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Production Retro target path; SDK/RTOS/codec doubles, not physical qualification"
+    },
+    {
+      "id": "retro_target",
+      "path": "tests/test_retro_target.py",
+      "kind": "unittest",
+      "suite": "portable",
+      "taxonomy": "mocked-host",
+      "requires": [
+        "cc"
+      ],
+      "note": "Production Retro target path; SDK/RTOS/codec doubles, not physical qualification"
+    },
+    {
+      "id": "retro_boot",
+      "path": "tests/run_retro_boot_host.py",
+      "kind": "script",
+      "suite": "portable",
+      "taxonomy": "mocked-host",
+      "requires": [
+        "cc"
+      ],
+      "note": "Production Retro target path; SDK/RTOS/codec doubles, not physical qualification"
+    },
+    {
+      "id": "retro_target_lvgl",
+      "path": "tests/run_retro_target_host.py",
+      "kind": "script",
+      "suite": "sdk-native",
+      "taxonomy": "installed-library-host",
+      "requires": [
+        "cc",
+        "lvgl"
+      ],
+      "note": "Production Retro target path; SDK/RTOS/codec doubles, not physical qualification"
     }
   ]
 }

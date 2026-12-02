@@ -1,0 +1,7 @@
+# Private C5 Retro component provenance
+
+RetroESP32 inspired bounded hidden-launch direction only. No donor launcher, art, ODROID BSP, partition scheme or legacy loader imported. Compared old gnuboy integration (unresolved subtree license, Xtensa/core1/DMA/loader hazards) with Peanut-GB: selected small C99 context-owned core with header-embedded MIT grant, DMG/postboot support and separate MIT MiniGB APU. Upstream README explicitly warns about accuracy and asynchronous APU timing. No universal compatibility or target FPS claim.
+
+Pinned Peanut-GB d0bcca771c83a2638c93a9ae61f3d51f226dc905; exact original file hashes in PROVENANCE.json. peanut_gb.h preserves 2018-2023 Mahyar Koshkouei MIT notice and marked SameBoy 2015-2019 Lior Halphon MIT portions. MiniGB APU copyright Alex Baines (2017) and Mahyar Koshkouei (2019), MIT grant in vendor/LICENSE.minigb_apu. No top-level RetroESP32 CC-BY-SA assumption. No upstream screenshots or ROMs imported into CYM.
+
+Integration/tests original JimGat MIT code. Synthetic test cartridge generated from tests/retro/make_cartridge.py (original source; no commercial bytes, logo or bootrom). Postboot CPU init is upstream gb_reset, not a proprietary BIOS. Only type00 32KiB DMG/no-RAM accepted by integration, despite upstream supporting more. Save states, battery saves, MBC1, GBC, other systems and controllers deferred. Physical compatibility and audible audio unqualified.

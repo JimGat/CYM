@@ -10,8 +10,8 @@
 <!-- MEMORY_METRICS_START -->
 | Metric | Value |
 |--------|-------|
-| Version | v3.0.48 |
-| Build date | 2026-11-25 |
+| Version | v3.0.49 |
+| Build date | 2026-12-01 |
 | .iram0.text | 129,379 B (126.3 KB) |
 | .dram0.data | 34,177 B (33.4 KB) |
 | .dram0.bss  (internal) | 72,392 B (70.7 KB) |

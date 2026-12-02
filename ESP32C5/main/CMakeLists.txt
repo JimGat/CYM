@@ -5,6 +5,10 @@ target_compile_options(${COMPONENT_LIB} PRIVATE -Wno-error=format)
 
 # Private native game has no engine/UI source on other generated board configs.
 if(CONFIG_BOARD_WS_C5_28 OR CONFIG_BOARD_WS_C5_35)
+    target_sources(${COMPONENT_LIB} PRIVATE "retro_target.c" "retro_target_layout.c")
+    idf_component_get_property(retro_lib cym_retro COMPONENT_LIB)
+    target_link_libraries(${COMPONENT_LIB} PRIVATE ${retro_lib})
+    target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../components/cym_retro/include")
     idf_component_get_property(doom_lib cym_doom COMPONENT_LIB)
     target_link_libraries(${COMPONENT_LIB} PRIVATE ${doom_lib})
     target_include_directories(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../components/cym_doom/include")

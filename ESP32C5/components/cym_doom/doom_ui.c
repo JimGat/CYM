@@ -28,6 +28,8 @@ static bool isolated;
 static void (*selector_rotate)(bool),(*selector_back)(void);
 static const char *(*record_reboot)(void);
 static void selector_dialog(void);
+static void (*open_retro)(void);
+void doom_ui_configure_retro(void (*open)(void)){open_retro=open;}
 static void license_dialog(void);
 static void launch_game(void);
 static void error_view(void);
@@ -123,6 +125,7 @@ static bool join_worker(TaskHandle_t *task, const bool *clean)
     return true;
 }
 static void release_ui(void){/* Done publishes cleanup, not task deletion. Explicit deletion joins before UI free. */if(!join_worker(&worker,&done))return;if(native_state.painting)return;doom_native_release(&native_state);if(timer){lv_timer_del(timer);timer=NULL;}if(overlay){lv_obj_del(overlay);overlay=NULL;}status=canvas=status_scroll=NULL;free(surface);surface=NULL;free(mailbox);mailbox=NULL;free(snapshot);snapshot=NULL;if(frame_lock){vSemaphoreDelete(frame_lock);frame_lock=NULL;}worker=NULL;held_keys=touch_keys=0;boot_raw=boot_fire=false;started=false;done=false;doom_trigger_reset(&unlock);heap_marker("UI_RELEASED");}
+static void retro_card_event(lv_event_t *e){if(lv_event_get_code(e)==LV_EVENT_CLICKED&&!isolated&&open_retro){release_ui();open_retro();}}
 static void update(lv_timer_t *t){(void)t;uint32_t now=(uint32_t)(esp_timer_get_time()/1000);if(quitting()){doom_session_request_stop();}if(touch_keys&&(uint32_t)(now-last_hold_ms)>250){touch_keys=0;held_keys=boot_fire?DOOM_KEY_FIRE:0;doom_session_set_keys(held_keys);}if(__atomic_load_n(&done,__ATOMIC_ACQUIRE)){if(!join_worker(&worker,&done))return;/* Task has completed its own engine cleanup and will never touch mailbox. */if(quitting()){bool home=go_home;release_ui();if(home&&return_home)return_home();return;}if(native_state.active){/* No live return to LVGL after native ownership. */go_home=true;release_ui();if(return_home)return_home();return;}if(!error_shown){error_shown=true;error_view();}return;}
  bool running=__atomic_load_n(&started,__ATOMIC_ACQUIRE);
  bool new_frame=false;
@@ -441,10 +444,11 @@ static void selector_dialog(void)
   lv_obj_t *card=panel(overlay,8+i*(cw+12),64,cw,ch,i?0xee68be:0x2ddfea);
   lv_obj_t *icon=lv_img_create(card);lv_img_set_src(icon,i?&selector_handheld:&selector_portal);lv_obj_set_pos(icon,(cw-128)/2,8);
   lv_obj_clear_flag(icon,LV_OBJ_FLAG_CLICKABLE);
-  caption(card,i?"ARDUBOY":"DOOM",12,ch-44,cw-24,&lv_font_montserrat_20,i?0xee68be:0x2ddfea);
-  caption(card,i?"COMING SOON":"SFX / SD LIBRARY",12,ch-21,cw-24,&lv_font_montserrat_12,0xffffff);
+  caption(card,i?(open_retro?"RETRO":"ARDUBOY"):"DOOM",12,ch-44,cw-24,&lv_font_montserrat_20,i?0xee68be:0x2ddfea);
+  caption(card,i?(open_retro?"GB / SD LIBRARY":"COMING SOON"):"SFX / SD LIBRARY",12,ch-21,cw-24,&lv_font_montserrat_12,0xffffff);
   if(!i){lv_obj_add_flag(card,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_event_cb(card,doom_card_event,LV_EVENT_CLICKED,NULL);}
-  else lv_obj_clear_flag(card,LV_OBJ_FLAG_CLICKABLE); /* explicitly disabled, no emulator */
+  else if(open_retro){lv_obj_add_flag(card,LV_OBJ_FLAG_CLICKABLE);lv_obj_add_event_cb(card,retro_card_event,LV_EVENT_CLICKED,NULL);}
+  else lv_obj_clear_flag(card,LV_OBJ_FLAG_CLICKABLE); /* no adapter registered */
  }
  lv_obj_t *back=button(overlay,"BACK / CANCEL",8,h-52,w-16,44,back_event,NULL);
  lv_obj_set_style_bg_color(back,lv_color_hex(0x132332),0);lv_obj_set_style_border_color(back,lv_color_hex(0xeeb567),0);lv_obj_set_style_border_width(back,1,0);

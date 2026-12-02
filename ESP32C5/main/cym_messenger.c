@@ -217,3 +217,12 @@ static bool info_request(bool generate){if(!controller_init())return false;portE
 bool cym_messenger_key_request(void){return info_request(true);}
 bool cym_messenger_info_request(void){return info_request(false);}
 bool cym_messenger_key_take(char out[33]){if(!__atomic_load_n(&ctl,__ATOMIC_ACQUIRE))return false;portENTER_CRITICAL(&mux);bool ok=key_ready;if(ok){memcpy(out,generated_key,33);memset(generated_key,0,33);key_ready=false;}portEXIT_CRITICAL(&mux);return ok;}
+
+bool cym_messenger_game_blocked(void)
+{
+ if(!__atomic_load_n(&ctl,__ATOMIC_ACQUIRE))return false;
+ portENTER_CRITICAL(&mux);
+ bool busy=worker_task||launching||key_busy||key_ready||
+     (context&&(context->tx_queued||context->count||context->view_count));
+ portEXIT_CRITICAL(&mux);return busy;
+}

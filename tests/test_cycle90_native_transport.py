@@ -1,3 +1,4 @@
+import os
 """Actual isolated stripe helper and main loop, injected bus/DMA faults."""
 from pathlib import Path
 import subprocess,unittest
@@ -35,7 +36,7 @@ int main(void){
  assert(borrowed&&locked);puts("actual native stripe: bounded SD admission, delayed/rejected/missing DMA, no false completion, retained ownership PASS");
 }
 """
-  out=Path('/home/dev/ws-c5-35-fixes/cycle90/host');out.mkdir(parents=True,exist_ok=True);(out/'native-transport.c').write_text(code)
+  out=(Path(os.environ['CYM_TEST_OUT']) / 'cycle90/host');out.mkdir(parents=True,exist_ok=True);out.mkdir(parents=True,exist_ok=True);(out/'native-transport.c').write_text(code)
   r=subprocess.run(['cc','-std=gnu11','-O1','-fsanitize=undefined','-fno-sanitize-recover=all','-I'+str(ROOT/'ESP32C5/main'),'-I'+str(ROOT/'ESP32C5/components/cym_doom/include'),str(out/'native-transport.c'),'-o',str(out/'native-transport')],capture_output=True,text=True)
   (out/'native-transport-compile.log').write_text(r.stdout+r.stderr);self.assertEqual(r.returncode,0,r.stderr)
   r=subprocess.run([str(out/'native-transport')],capture_output=True,text=True);(out/'native-transport.log').write_text(r.stdout+r.stderr);self.assertEqual(r.returncode,0,r.stdout+r.stderr)
@@ -88,7 +89,7 @@ static void run(void){
 int main(void){if(!setjmp(finish))run();assert(handler_calls==2&&native_calls==18&&priority==3&&engine_steps==20&&pcm_steps==20);puts("actual isolated loop: safe-boundary local priority3, PCM unchanged, positive blocking on no-frame/cleanup loops PASS");}
 """
   code=code.replace('static void run(void){',function(source,'game_boot_button_pressed')+'\nstatic void run(void){')
-  out=Path('/home/dev/ws-c5-35-fixes/cycle90/host');(out/'native-loop.c').write_text(code)
+  out=(Path(os.environ['CYM_TEST_OUT']) / 'cycle90/host');out.mkdir(parents=True,exist_ok=True);(out/'native-loop.c').write_text(code)
   r=subprocess.run(['cc','-std=c11','-O1','-I'+str(ROOT/'ESP32C5/components/cym_doom/include'),str(out/'native-loop.c'),'-o',str(out/'native-loop')],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
   r=subprocess.run([str(out/'native-loop')],capture_output=True,text=True);(out/'native-loop.log').write_text(r.stdout+r.stderr);self.assertEqual(r.returncode,0,r.stdout+r.stderr)
  def test_actual_native_board_poll_no_frame_two_points_fault_and_boot(self):
@@ -128,7 +129,7 @@ int main(void){ms=10;assert(game_native_poll(NULL));assert(reads==1&&boots==1&&(
  fault=true;boot_down=true;ms=30;game_native_poll(NULL);assert(keys==0&&boots==3);
  fault=false;touch_exit=true;ms=40;assert(!game_native_poll(NULL));assert(keys&DOOM_KEY_EXIT);puts("actual native board input: independent timed poll/270 mapping/two contacts/partial releases/fault/BOOT PASS");}
 """
-  out=Path('/home/dev/ws-c5-35-fixes/cycle90/host');(out/'native-input.c').write_text(code)
+  out=(Path(os.environ['CYM_TEST_OUT']) / 'cycle90/host');out.mkdir(parents=True,exist_ok=True);(out/'native-input.c').write_text(code)
   r=subprocess.run(['cc','-std=c11','-O1','-fsanitize=undefined','-I'+str(ROOT/'ESP32C5/components/cym_doom/include'),str(out/'native-input.c'),str(ROOT/'ESP32C5/components/cym_doom/doom_contracts.c'),'-o',str(out/'native-input')],capture_output=True,text=True);self.assertEqual(r.returncode,0,r.stderr)
   r=subprocess.run([str(out/'native-input')],capture_output=True,text=True);(out/'native-input.log').write_text(r.stdout+r.stderr);self.assertEqual(r.returncode,0,r.stdout+r.stderr)
   ws28=(code.replace('#define CONFIG_BOARD_WS_C5_35 1','#define CONFIG_BOARD_WS_C5_35 0')

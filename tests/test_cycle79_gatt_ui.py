@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 import subprocess,unittest
 from PIL import Image
@@ -40,5 +41,6 @@ class GattUI(unittest.TestCase):
   for w,h in [(240,320),(320,240),(320,480),(480,320),(800,480),(480,800)]:
    ppm=o/f'{w}x{h}.ppm';run=subprocess.run([str(o/'host'),str(w),str(h),str(ppm)],capture_output=True,text=True)
    self.assertEqual(run.returncode,0,run.stdout+run.stderr)
-   Image.open(ppm).save(Path('/home/dev/ws-c5-35-fixes/cycle79')/f'gatt-{w}x{h}.png')
+   (Path(os.environ['CYM_TEST_OUT']) / 'cycle79').mkdir(parents=True,exist_ok=True)
+   Image.open(ppm).save((Path(os.environ['CYM_TEST_OUT']) / 'cycle79')/f'gatt-{w}x{h}.png')
 if __name__=='__main__':unittest.main(verbosity=2)

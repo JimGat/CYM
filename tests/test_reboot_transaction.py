@@ -16,6 +16,7 @@ class RebootTransaction(unittest.TestCase):
 typedef int esp_err_t;typedef unsigned nvs_handle_t;
 enum{ESP_OK,ESP_ERR_NVS_NOT_FOUND,ESP_RST_SW=7,NVS_READWRITE=1,pdTRUE=1,LV_OBJ_FLAG_HIDDEN=1};
 #define BOOT_BTN_GPIO 28
+static game_selection s_retro_boot_selection;
 static game_intent data;static int present,open_fault,set_fault,commit_fault,erase_fault,read_fault;
 static int commits,erases,reboots,takes,gives,boot_init,boot_held,reason=ESP_RST_SW;
 static const char*blocker;static bool transport=true,held;
@@ -23,9 +24,9 @@ static void *sd_spi_mutex=(void*)1,*function_page=(void*)2,*title_bar=(void*)3;
 static bool s_game_reboot_frozen,s_game_selector_rotated;static uint8_t screen_orientation,s_game_prior_orientation,live_rotation;
 static int nvs_open(const char*n,int m,nvs_handle_t*h){assert(!strcmp(n,"cym_game")&&m==NVS_READWRITE);*h=1;return open_fault?9:ESP_OK;}
 static void nvs_close(nvs_handle_t h){assert(h==1);}
-static int nvs_get_blob(nvs_handle_t h,const char*k,void*v,size_t*n){assert(h==1&&!strcmp(k,"intent"));if(read_fault)return 9;if(!present)return ESP_ERR_NVS_NOT_FOUND;memcpy(v,&data,sizeof(data));*n=sizeof(data);return ESP_OK;}
+static int nvs_get_blob(nvs_handle_t h,const char*k,void*v,size_t*n){assert(h==1);if(!strcmp(k,"selection"))return ESP_ERR_NVS_NOT_FOUND;assert(!strcmp(k,"intent"));if(read_fault)return 9;if(!present)return ESP_ERR_NVS_NOT_FOUND;memcpy(v,&data,sizeof(data));*n=sizeof(data);return ESP_OK;}
 static int nvs_set_blob(nvs_handle_t h,const char*k,const void*v,size_t n){assert(h==1&&!strcmp(k,"intent")&&n==12);if(set_fault)return 9;memcpy(&data,v,n);present=1;return ESP_OK;}
-static int nvs_erase_key(nvs_handle_t h,const char*k){assert(h==1&&!strcmp(k,"intent"));erases++;if(erase_fault)return 9;present=0;return ESP_OK;}
+static int nvs_erase_key(nvs_handle_t h,const char*k){assert(h==1);if(!strcmp(k,"selection"))return ESP_ERR_NVS_NOT_FOUND;assert(!strcmp(k,"intent"));erases++;if(erase_fault)return 9;present=0;return ESP_OK;}
 static int nvs_commit(nvs_handle_t h){assert(h==1);commits++;return commit_fault?9:ESP_OK;}
 static void init_boot_button(void){boot_init++;}
 static int gpio_get_level(int pin){assert(pin==28);return !boot_held;}

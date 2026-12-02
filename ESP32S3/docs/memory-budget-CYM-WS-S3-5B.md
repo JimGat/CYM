@@ -36,8 +36,8 @@ Runtime display allocations (not all represented in linker BSS): two physical 10
 <!-- MEMORY_METRICS_START -->
 | Metric | Value |
 |--------|-------|
-| Version | v3.0.48 |
-| Build date | 2026-11-25 |
+| Version | v3.0.49 |
+| Build date | 2026-12-01 |
 | .iram0.text | 130,279 B (127.2 KB) |
 | .dram0.data | 33,805 B (33.0 KB) |
 | .dram0.bss  (internal) | 69,968 B (68.3 KB) |

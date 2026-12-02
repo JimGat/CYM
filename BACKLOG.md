@@ -73,6 +73,11 @@ Last updated: 2026-09-23.
   and interval PERF diagnostics. Physical speed/audio confirmation pending.
 - **Arduboy SD library / AVR feasibility** — UNDER INVESTIGATION. Disabled
   COMING SOON selector card only; no emulator delivered this cycle.
+  Superseded for first implementation by owner-approved C5 Retro / monochrome
+  Game Boy direction (WS35 then WS28), not erased AVR history. See
+  [approved spec](docs/specs/cym-c5-retro.md),
+  [plan](docs/plans/cym-c5-retro.md) and [ledger](docs/plans/cym-c5-retro-ledger.md).
+  Implementation in progress; no physical qualification or public promotion.
 
 - **BLE / WiFi Chat / CYM Messenger** — DEVELOPMENT v3.0.47; physical acceptance pending.
   Off-grid direct single-peer ESP-NOW implementation exists with encrypted

@@ -30,7 +30,7 @@ class BuildNav(unittest.TestCase):
             p=pathlib.Path(d)/'nav.c';p.write_text(code);subprocess.run(['cc','-fsanitize=address,undefined','-g',str(p),'-o',str(p.with_suffix(''))],check=True);subprocess.run([str(p.with_suffix(''))],check=True)
     def test_fsd_dispatch_precedes_existing_transition_gate(self):
         s=(R/'ESP32C5/main/main.c').read_text()
-        self.assertLess(s.index('cym_fsd_poll();'),s.index('if (doom_ui_active() && (nav_to_menu_flag || nav_deferred_show_fn))'))
+        self.assertLess(s.index('cym_fsd_poll();'),s.index('if ((doom_ui_active() || retro_target_active()) && (nav_to_menu_flag || nav_deferred_show_fn))'))
 
     def test_actual_home_stop_dispatch_both_layouts(self):
         source=(R/'ESP32C5/main/main.c').read_text();home=function(source,'show_menu')

@@ -1,9 +1,10 @@
+import os
 """Compile startup consent UI against pinned real LVGL; no hardware claim."""
 from pathlib import Path
 import subprocess,unittest
 from test_cycle84_dma_timekeeper import function
 ROOT=Path(__file__).resolve().parents[1]
-OUT=Path('/home/dev/ws-c5-35-fixes/cycle85/ui-host')
+OUT=(Path(os.environ['CYM_TEST_OUT']) / 'cycle85/ui-host')
 PRE=r"""
 #include <assert.h>
 #include <stdbool.h>

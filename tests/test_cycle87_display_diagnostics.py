@@ -1,9 +1,9 @@
 """Production diagnostic helpers with synthetic clocks; NOT hardware timings."""
 from pathlib import Path
-import subprocess, unittest
+import subprocess, unittest,os
 import test_cycle84_dma_timekeeper as c84
 ROOT=Path(__file__).resolve().parents[1]
-OUT=Path('/home/dev/ws-c5-35-fixes/cycle87/host')
+OUT=Path(os.environ['CYM_TEST_OUT']) / 'test_cycle87_display_diagnostics'
 def run(name, code, extra=()):
  OUT.mkdir(parents=True,exist_ok=True);p=OUT/(name+'.c');p.write_text(code)
  r=subprocess.run(['cc','-std=gnu11','-O1','-g','-fsanitize=undefined','-fno-sanitize-recover=all','-I'+str(ROOT/'ESP32C5/main'),str(p),'-o',str(p.with_suffix('')),*extra],capture_output=True,text=True)

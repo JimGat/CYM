@@ -97,6 +97,8 @@ class Landscape304(unittest.TestCase):
             # Pin callbacks/panel setup; v3.0.40 adds guarded FSD ownership,
             # not sensor mapping (sensor source and installed rotation pinned below).
             body=function(name); body=body[body.index(name+'('):]
+            body=body.replace('doom_ui_exclusive() || retro_target_exclusive()', 'doom_ui_exclusive()')
+            body=body.replace('retro_target_touch_snapshot(lx,ly,valid) || doom_ui_touch_snapshot(lx,ly,valid)', 'doom_ui_touch_snapshot(lx,ly,valid)')
             self.assertEqual(hashlib.sha256(body.encode()).hexdigest(),digest,name)
         for name,digest in {'ESP32C5/main/xpt2046.c': 'e2c2a96aa39b4da4aa1b9657c3b122bf48062c65c6d3069e2cbc514f4dafd045', 'ESP32/sdkconfig.defaults.hackerbox-cyd': '62069b3aa5b9d7f7352fcca22948dda55bb450f2b8d37d3c52f9b5d5c29f8d95'}.items():
             self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),digest,name)

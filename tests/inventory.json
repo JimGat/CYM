@@ -2671,6 +2671,54 @@
       "requires": []
     },
     {
+      "path": "tests/test_retro_core.py",
+      "kind": "unittest",
+      "flags": [
+        "production-native"
+      ],
+      "imports": [
+        "os"
+      ],
+      "gate": "portable",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Synthetic MIT cartridge, actual engine/portable session/POSIX file boundary; host only"
+    },
+    {
+      "path": "tests/test_retro_library.py",
+      "kind": "unittest",
+      "flags": [
+        "production-native"
+      ],
+      "imports": [
+        "os"
+      ],
+      "gate": "portable",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Synthetic MIT cartridge, actual engine/portable session/POSIX file boundary; host only"
+    },
+    {
+      "path": "tests/test_retro_session.py",
+      "kind": "unittest",
+      "flags": [
+        "production-native"
+      ],
+      "imports": [
+        "os"
+      ],
+      "gate": "portable",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ],
+      "note": "Synthetic MIT cartridge, actual engine/portable session/POSIX file boundary; host only"
+    },
+    {
       "path": "tests/test_revision91.py",
       "kind": "unittest",
       "flags": [
@@ -3035,6 +3083,55 @@
       ],
       "gate": "not-automated",
       "note": "private/output legacy; native-mocked"
+    },
+    {
+      "path": "tests/test_retro_mode.py",
+      "kind": "unittest",
+      "flags": [],
+      "imports": [],
+      "gate": "portable",
+      "note": "Explicit maintained integration gate",
+      "taxonomy": "production-native",
+      "requires": [
+        "cc"
+      ]
+    },
+    {
+      "path": "tests/test_retro_target.py",
+      "kind": "unittest",
+      "flags": [],
+      "imports": [],
+      "gate": "portable",
+      "note": "Explicit maintained integration gate",
+      "taxonomy": "mocked-host",
+      "requires": [
+        "cc"
+      ]
+    },
+    {
+      "path": "tests/run_retro_boot_host.py",
+      "kind": "script",
+      "flags": [],
+      "imports": [],
+      "gate": "portable",
+      "note": "Explicit maintained integration gate",
+      "taxonomy": "mocked-host",
+      "requires": [
+        "cc"
+      ]
+    },
+    {
+      "path": "tests/run_retro_target_host.py",
+      "kind": "script",
+      "flags": [],
+      "imports": [],
+      "gate": "sdk-native",
+      "note": "Explicit maintained integration gate",
+      "taxonomy": "installed-library-host",
+      "requires": [
+        "cc",
+        "lvgl"
+      ]
     }
   ],
   "support_files": [
@@ -3051,7 +3148,14 @@
     "tests/ntp_lifecycle_host.c",
     "tests/ws35_pmic_cases.c",
     "tests/ws_s3_rtc_gate_test.c",
-    "tests/ws_s3_viewport_test.c"
+    "tests/ws_s3_viewport_test.c",
+    "tests/retro/core_cases.c",
+    "tests/retro/demo.c",
+    "tests/retro/library_cases.c",
+    "tests/retro/make_cartridge.py",
+    "tests/retro/session_cases.c",
+    "tests/retro/mode_cases.c",
+    "tests/retro/target_layout_cases.c"
   ],
   "other_runners": [
     {

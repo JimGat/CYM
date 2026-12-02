@@ -1,8 +1,8 @@
 """Compile real flush/transport and clock observation with injected faults."""
 from pathlib import Path
-import subprocess,unittest
+import subprocess,unittest,os
 ROOT=Path(__file__).resolve().parents[1]
-OUT=Path('/home/dev/ws-c5-35-fixes/cycle84/host')
+OUT=Path(os.environ['CYM_TEST_OUT']) / 'test_cycle84_dma_timekeeper'
 def function(s,sig):
  start=s.index(sig);i=s.index('{',start);depth=1;j=i+1
  while depth:
@@ -55,6 +55,7 @@ static bool enforce_dma;
 static jmp_buf restart_boundary;
 static void *spi_bus_dma_memory_alloc(int host,size_t size,unsigned caps){assert(host==LCD_HOST);assert(caps==(MALLOC_CAP_DMA|MALLOC_CAP_INTERNAL));allocations++;allocated=aligned_alloc(64,(size+63)&~63);return allocated;}
 static bool doom_ui_exclusive(void){return exclusive;}
+static bool retro_target_exclusive(void){return false;} /* separate Retro adapter gate */
 static uint64_t esp_timer_get_time(void){now+=20000;return now;}
 static const char *esp_err_to_name(int e){(void)e;return "injected";}
 static int esp_task_wdt_status(void *task){(void)task;return ESP_OK;}

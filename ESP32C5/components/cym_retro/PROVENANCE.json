@@ -1,0 +1,18 @@
+{
+  "upstream": "https://github.com/deltabeard/Peanut-GB",
+  "commit": "d0bcca771c83a2638c93a9ae61f3d51f226dc905",
+  "license": "MIT",
+  "files": {
+    "peanut_gb.h": "cf7777068492474d084f7dca0b00724d4dcdeab7f9a6c91a5d3a82e60d1cf728",
+    "version.all": "c683f46f4d37c60b0a1c0c51d6661f9b8d95a1b90276000c22cb1fffb87055c8",
+    "minigb_apu.c": "cd173eb5979f1210de6eff6b75e76445db09643494f1cf471df43c5f223ec1f2",
+    "minigb_apu.h": "60d3c838f55653804d66f51d27a33cf14518498a68d1e0506625c67ca061fad1",
+    "LICENSE.minigb_apu": "d286317975f85b441cedcd46acf4afa3c97fc1f52466f1fbd1c8dc158fde5472"
+  },
+  "integration": "JimGat",
+  "supported": "DMG type00 exactly32768 no RAM; MBC1 deferred",
+  "reference_only": {
+    "RetroESP32": "daf4f04d39b966a941c16e93c19c6bd066635da3",
+    "retro_go": "557b327d2dc325a39c86fce1d4b30c7ecc70d5a5"
+  }
+}

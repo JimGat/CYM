@@ -10,13 +10,13 @@
 <!-- MEMORY_METRICS_START -->
 | Metric | Value |
 |--------|-------|
-| Version | v3.0.48 |
-| Build date | 2026-11-25 |
+| Version | v3.0.49 |
+| Build date | 2026-12-01 |
 | .iram0.text | 142,882 B (139.5 KB) |
 | .dram0.data | 50,497 B (49.3 KB) |
-| .dram0.bss  (internal) | 87,912 B (85.9 KB) |
+| .dram0.bss  (internal) | 89,728 B (87.6 KB) |
 | .ext_ram.bss  (PSRAM) | 348,160 B (340.0 KB) |
-| App binary size | 4,271,472 B (4171.4 KB) |
+| App binary size | 4,311,632 B (4210.6 KB) |
 <!-- MEMORY_METRICS_END -->
 
 ### Top internal BSS consumers  *(auto-updated)*
@@ -25,7 +25,7 @@
 | Library / object | Internal BSS |
 |-----------------|-------------|
 | `libcym_doom_engine.a` | 98,086 B (95.8 KB) |
-| `libmain.a` | 51,264 B (50.1 KB) |
+| `libmain.a` | 52,980 B (51.7 KB) |
 | `libnet80211.a` | 13,559 B (13.2 KB) |
 | `libZXing_bound.a` | 10,112 B (9.9 KB) |
 | `libcym_doom.a` | 7,376 B (7.2 KB) |

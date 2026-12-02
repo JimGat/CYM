@@ -131,6 +131,8 @@ static void flush(lv_disp_drv_t*d,const lv_area_t*a,lv_color_t*p){
  game_panel_transfer(NULL,a->x1,a->y1,a->x2+1,a->y2+1,p);
  assert(!borrowed);lv_disp_flush_ready(d);
 }
+static unsigned retro_opens;
+static void open_retro_test(void){retro_opens++;}
 static bool gate(void){return true;}
 static bool sd_ready(void){return ready;}
 static void reboot(void){reboots++;}
@@ -204,6 +206,15 @@ int main(int argc,char**argv){
   lv_event_send(lv_obj_get_child(overlay,4),LV_EVENT_CLICKED,NULL);assert(!overlay);assert(!engine_calls&&!task_starts);
  }
  assert(navigations==1&&records==3&&reboots==0);
+ /* Registered production Retro callback makes ONLY second card actionable.
+  * Callback boundary is doubled here; real browser/core runs separately. */
+ doom_ui_configure_retro(open_retro_test);selector_dialog();
+ lv_obj_t *retro=lv_obj_get_child(overlay,3);assert(lv_obj_has_flag(retro,LV_OBJ_FLAG_CLICKABLE));
+ assert(!strcmp(lv_label_get_text(lv_obj_get_child(retro,1)),"RETRO"));
+ lv_event_send(retro,LV_EVENT_CLICKED,NULL);
+ assert(retro_opens==1&&!overlay&&!engine_calls&&!task_starts&&!reboots);
+ doom_ui_configure_retro(NULL);
+ puts("Production selector Retro card -> registered browser callback PASS");
  doom_ui_boot_start(reboot,false);assert(isolated&&strstr(lv_label_get_text(status),"SD unavailable"));assert(!worker&&!surface);doom_ui_request_exit();assert(reboots==1&&!overlay);
  memset(coverage,0,sizeof(coverage));doom_ui_boot_start(reboot,true);assert(worker&&surface&&mailbox&&frame_lock&&task_starts==1);
  lv_refr_now(NULL);

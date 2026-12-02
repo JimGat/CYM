@@ -10,6 +10,8 @@ typedef struct {cym_messenger_state state;cm_delivery delivery;bool can_send;uin
 bool cym_messenger_start(const cym_messenger_config *config);
 void cym_messenger_stop(void);
 bool cym_messenger_busy(void);
+/* Read-only launch admission: includes key worker/results and queued messages. */
+bool cym_messenger_game_blocked(void);
 bool cym_messenger_send(const char *text,size_t len);
 void cym_messenger_snapshot(cym_messenger_status *out);
 bool cym_messenger_take(cm_message *out);

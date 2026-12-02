@@ -1,3 +1,4 @@
+import os
 """Production native presenter, no LVGL renderer or synthetic FPS claim."""
 from pathlib import Path
 import subprocess, unittest
@@ -44,7 +45,7 @@ int main(void){
 """
 class Native(unittest.TestCase):
  def test_production_presenter(self):
-  out=Path('/home/dev/ws-c5-35-fixes/cycle90/host');out.mkdir(parents=True,exist_ok=True)
+  out=(Path(os.environ['CYM_TEST_OUT']) / 'cycle90/host');out.mkdir(parents=True,exist_ok=True);out.mkdir(parents=True,exist_ok=True)
   (out/'native.c').write_text(HOST)
   hdr=ROOT/'ESP32C5/components/cym_doom/include/doom_native.h'
   self.assertTrue(hdr.exists(),'missing production native isolated presenter')

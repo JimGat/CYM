@@ -5,19 +5,20 @@ class StartupIsolation(unittest.TestCase):
  def test_early_branch_precedes_every_normal_initializer(self):
   s=(ROOT/'ESP32C5/main/main.c').read_text();app=s[s.index('void app_main(void)\n{'):s.index('// Wake from Go Dark:',s.index('void app_main(void)\n{'))]
   app=re.sub(r'/\*.*?\*/|//[^\n]*','',app,flags=re.S)
-  branch=app.index('if(game_early_consume(nvs_ret)==GAME_DOOM)')
+  branch=app.index('if(boot_game==GAME_DOOM||boot_game==GAME_RETRO)')
+  self.assertLess(app.index('game_mode boot_game=game_early_consume(nvs_ret)'),branch)
   self.assertLess(app.index('nvs_flash_init()'),branch)
   for call in ('obs_store_init(','ot_radio_init(','esp_timer_start_periodic(s_survey_flush_tmr','init_gps_uart(','wifi_cli_init() : nvs_ret','nvs_settings_load(','gw_init(','cham_init(','honeypair_init(','blueduck_init(','wp_init(','show_splash_screen(','sd_cache_init('):
    self.assertLess(branch,app.index(call),call)
   self.assertNotIn('wifi_attacks_init_portal_html_buffer(',app) # now admitted by HTML load
   self.assertNotIn('shot_save',app) # now admitted by screenshot click
-  self.assertIn('{(void)cym_debug_console_start();game_isolated_main();return;}',app)
+  self.assertIn('{(void)cym_debug_console_start();game_isolated_main(boot_game);return;}',app)
  def test_allowlist_suppresses_normal_timers_workers_and_radios(self):
-  s=(ROOT/'ESP32C5/main/main.c').read_text();f=s[s.index('static void game_isolated_main(void)\n{'):s.index('void app_main(void)\n{')]
+  s=(ROOT/'ESP32C5/main/main.c').read_text();f=s[s.index('static void game_isolated_main(game_mode mode)\n{'):s.index('void app_main(void)\n{')]
   for forbidden in ('wifi_cli_init(','nvs_settings_load(','cym_timekeeper_init(','obs_store_init(','ot_radio_init(','gps_task','shot_save','gw_init(','cham_init(','honeypair_init(','blueduck_init(','wp_init(','show_splash_screen(','screen_idle_timer','sd_cache_init(','load_whitelist','sd_lazy_mount_task','survey_flush','xTaskCreate','nimble','esp_wifi_'):
    self.assertNotIn(forbidden,f,forbidden)
   self.assertIn('wifi_wardrive_init_sd_ex(BOARD_SD_SPI_FREQ_HZ/1000,false)',f)
-  self.assertIn('doom_ui_boot_start',f);self.assertIn('apply_screen_orientation(3)',f)
+  self.assertIn('doom_ui_boot_start',f);self.assertIn('retro_target_boot',f);self.assertIn('if(mode==GAME_RETRO)',f);self.assertIn('apply_screen_orientation(3)',f)
  def test_intent_has_no_ota_partition_or_erase_repair(self):
   s=(ROOT/'ESP32C5/main/main.c').read_text();f=s[s.index('static game_read game_nvs_read'):s.index('void app_main(void)\n{')]
   for forbidden in ('nvs_flash_erase','esp_ota_','esp_partition_'):
