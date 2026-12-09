@@ -13,15 +13,36 @@ States recorded separately: Planned, Implemented, Host-tested, Built, Physically
 | R01 | Exact portable core revision, per-file notices/license, legal source-built cartridge with hashes | Implemented / Host-tested | component provenance and native-checkpoint/results.json |
 | R02 | Actual CPU milestones, deterministic frame changes/input effects and nonzero real PCM, no proprietary BIOS | Implemented / Host-tested | native-checkpoint actual CPU, frames, input, PCM |
 | R03 | Header/checksum/length/mapper/ROM-size bounds reject malformed/truncated/unsupported files before allocation | Implemented / Host-tested | strict ROM-only bounds, ASan/UBSan, checksum mutant |
-| R04 | Capped PSRAM ROM/CPU/frame state, no internal fallback; bounded internal stack/DMA/audio, free/largest/reserve admission | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R05 | Versioned consumed same-image software-reset intent, old mode preserved, reserved/corrupt/unknown rejected, read/set/commit fail closed | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R06 | Existing storage/radio admission refuses busy persistent Chat/owners without losing active messages; isolated boot has no normal workers | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R07 | Async bounded paginated regular-file .gb browser confined to /sdcard/retro/gb/, no archives/download/autoformat; cancel/read/alloc failure recovery | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R08 | Actual 160x144 video, aspect-fit WS35/WS28 geometry, Dpad/A/B/Start/Select/Pause/Exit outside viewport; current multi-touch adapters; lost touch clears holds | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R09 | Real core PCM through independently owned existing WS codec/pins/bus/amp adapter, existing 22050Hz policy unchanged | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R10 | Pause preserves engine state; Exit cancels, drains audio/DMA, joins tasks before free; timeout retains resources; reopen and normal CYM recovery | Implemented / Host-tested (target build pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
-| R11 | Maintained registered portable/sdk-native tests, tracked-source export, broad +40 standalone gates, final frozen nine builds/36 packages | Planned | exact-source receipts and preservation inventories |
+| R04 | Capped PSRAM ROM/CPU/frame state, no internal fallback; bounded internal stack/DMA/audio, free/largest/reserve admission | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R05 | Versioned consumed same-image software-reset intent, old mode preserved, reserved/corrupt/unknown rejected, read/set/commit fail closed | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R06 | Existing storage/radio admission refuses busy persistent Chat/owners without losing active messages; isolated boot has no normal workers | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R07 | Async bounded paginated regular-file .gb browser confined to /sdcard/retro/gb/, no archives/download/autoformat; cancel/read/alloc failure recovery | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R08 | Actual 160x144 video, aspect-fit WS35/WS28 geometry, Dpad/A/B/Start/Select/Pause/Exit outside viewport; current multi-touch adapters; lost touch clears holds | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R09 | Real core PCM through independently owned existing WS codec/pins/bus/amp adapter, existing 22050Hz policy unchanged | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R10 | Pause preserves engine state; Exit cancels, drains audio/DMA, joins tasks before free; timeout retains resources; reopen and normal CYM recovery | Implemented / Host-tested / Built (physical qualification pending) | integration production mode/NVS + real target worker/core/FAT + actual LVGL harness; SDK/RTOS/codec mocked |
+| R11 | Maintained registered portable/sdk-native tests, tracked-source export, broad +40 standalone gates, final frozen nine builds/36 packages | Host-tested / Built | final connected-candidate receipts below; physical qualification NOT_RUN |
 | R12 | WS35 then WS28 physical SD/input/audio/FPS/watchdog/reentry/heap/stack/Chat recovery | Planned | NOT_RUN: no hardware authority |
+
+
+### Current software receipt reconciliation (2026-12-09)
+
+R04-R11 above reflect the final connected candidate published as Development commit
+`d8765d47164b3cbaa9ab6b67b3a0f7e9a8365a44`, not the earlier native-only checkpoint.
+See [ledger: Parent verified connected candidate](../plans/cym-c5-retro-ledger.md#parent-verified-connected-candidate--supersedes-pending-gates-above).
+Exact retained receipts on ESP32-Dev under `/home/dev/projects/cym-retro-049-integration/`:
+`matrix-results.json` (nine final-source builds), `package-verification.json` (36 artifacts),
+`linked-retro-verification.json` (called boot/session/core paths on WS35/WS28 only),
+`parent-resume-gates-progress.json`, `parent-portable/`, `parent-sdk-native/` and
+`parent-clean-portable/` (final maintained/export gates), `unittest-summary.json`
+(778 executed, 777 passed, one optional private-capture skip, no failure/error),
+`legacy-standalone-results.json` (40 passing invocations), and
+`publication-remote-verification.json` (published source/package identity).
+The ledger records 74 portable, 22 SDK-native and 74 clean-export portable gates.
+These are existing software receipts, not builds/tests rerun by this correction.
+SDK/RTOS/codec doubles do not prove physical SD, touch, audio, timing, runtime
+heap/stack margins or recovery. R12 remains NOT_RUN; no Stable promotion or new
+owner acceptance. Historical checkpoints and generated-output preservation audit
+exception remain unchanged below and in the ledger.
 
 ## Cartridge contract
 Begin DMG ROM-only (type 00, exactly 32KiB, no external RAM). MBC1 is optional only after real bank-switch tests; reject rather than pretending universal support. GBC/NES/other systems, archive libraries, save states, battery-backed saves, external controllers, artwork, NM/Pancake adapters deferred. /sdcard/retro/saves/ is reserved future layout, never claim Saved. No proprietary boot ROM; document actual post-boot initialization and compatibility limitations. ROM/state/CPU-only frames belong in capped PSRAM; no two full DMA frames. Timing uses installed IDF portable APIs with bounded cooperative yield, no core1 or Xtensa intrinsics. Host performance is not target FPS.
